@@ -1,0 +1,13 @@
+
+> island-hopper@1.0.0 evidence
+> playwright test -c playwright.evidence.config.ts tests/evidence/issue-1.spec.ts
+
+
+Running 4 tests using 1 worker
+
+  ok 1 [desktop] › tests\evidence\issue-1.spec.ts:8:1 › write, update, copy and reload the trip postcard (2.4s)
+  ok 2 [desktop] › tests\evidence\issue-1.spec.ts:66:1 › keyboard only: open and copy a six-stop postcard (939ms)
+  ok 3 [small-screen] › tests\evidence\issue-1.spec.ts:8:1 › write, update, copy and reload the trip postcard (2.0s)
+  ok 4 [small-screen] › tests\evidence\issue-1.spec.ts:66:1 › keyboard only: open and copy a six-stop postcard (794ms)
+
+  4 passed (9.3s)

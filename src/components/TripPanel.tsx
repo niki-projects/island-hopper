@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { findDestination } from '../data/destinations';
+import { writePostcard } from '../lib/postcard';
 import { formatStopCount, type Direction, type Trip } from '../lib/trip';
+import Postcard from './Postcard';
 import ResetConfirmation from './ResetConfirmation';
 import TripMap from './TripMap';
 
@@ -10,6 +12,7 @@ interface TripPanelProps {
   onRemove: (id: string) => void;
   onMove: (id: string, direction: Direction) => void;
   onReset: () => void;
+  onCopyPostcard: (text: string) => void;
 }
 
 /** Which control should receive focus after the next render. */
@@ -17,13 +20,20 @@ type PendingFocus =
   | { kind: 'move'; id: string; direction: Direction }
   | { kind: 'remove'; index: number }
   | { kind: 'heading' }
-  | { kind: 'reset' };
+  | { kind: 'reset' }
+  | { kind: 'postcard' };
 
-export default function TripPanel({ trip, status, onRemove, onMove, onReset }: TripPanelProps) {
+export default function TripPanel({ trip, status, onRemove, onMove, onReset, onCopyPostcard }: TripPanelProps) {
   const [confirming, setConfirming] = useState(false);
+  const [postcardOpen, setPostcardOpen] = useState(false);
+  // The postcard closes when the trip becomes empty, so it never reopens on its own later.
+  if (postcardOpen && trip.length === 0) {
+    setPostcardOpen(false);
+  }
   const pendingFocus = useRef<PendingFocus | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const resetRef = useRef<HTMLButtonElement>(null);
+  const postcardRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLOListElement>(null);
 
   useEffect(() => {
@@ -49,9 +59,11 @@ export default function TripPanel({ trip, status, onRemove, onMove, onReset }: T
       element = removeButtons[Math.min(target.index, removeButtons.length - 1)] ?? null;
     } else if (target.kind === 'reset') {
       element = resetRef.current;
+    } else if (target.kind === 'postcard') {
+      element = postcardRef.current;
     }
     (element ?? headingRef.current)?.focus();
-  }, [trip, confirming]);
+  }, [trip, confirming, postcardOpen]);
 
   const handleMove = (id: string, direction: Direction) => {
     pendingFocus.current = { kind: 'move', id, direction };
@@ -67,6 +79,11 @@ export default function TripPanel({ trip, status, onRemove, onMove, onReset }: T
     pendingFocus.current = { kind: 'heading' };
     setConfirming(false);
     onReset();
+  };
+
+  const handleClosePostcard = () => {
+    pendingFocus.current = { kind: 'postcard' };
+    setPostcardOpen(false);
   };
 
   const handleCancelReset = () => {
@@ -147,6 +164,24 @@ export default function TripPanel({ trip, status, onRemove, onMove, onReset }: T
           })}
         </ol>
       )}
+
+      {trip.length > 0 &&
+        (postcardOpen ? (
+          <Postcard
+            postcard={writePostcard(trip.map(findDestination).filter((stop) => stop !== undefined))}
+            onCopy={onCopyPostcard}
+            onClose={handleClosePostcard}
+          />
+        ) : (
+          <button
+            ref={postcardRef}
+            type="button"
+            className="button button--primary button--postcard"
+            onClick={() => setPostcardOpen(true)}
+          >
+            Write my postcard
+          </button>
+        ))}
 
       {trip.length > 0 &&
         (confirming ? (

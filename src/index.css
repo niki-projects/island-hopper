@@ -330,6 +330,41 @@ h2 {
   gap: 0.25rem;
 }
 
+.button--postcard {
+  margin-top: var(--space);
+  width: 100%;
+}
+
+.postcard {
+  margin-top: var(--space);
+  padding: var(--space);
+  border: 2px dashed var(--sea);
+  border-radius: 10px;
+  background: var(--sea-light);
+  overflow-wrap: anywhere;
+}
+
+.postcard__line {
+  margin: 0;
+}
+
+.postcard__greeting {
+  font-size: 1.25rem;
+  color: var(--sea-dark);
+}
+
+.postcard__emojis {
+  font-size: 1.5rem;
+  letter-spacing: 0.15em;
+}
+
+.postcard__actions {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 .confirm {
   margin-top: var(--space);
   padding: var(--space);

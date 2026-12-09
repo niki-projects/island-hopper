@@ -1,0 +1,62 @@
+
+ RUN  v5.1.2 C:/course/island-hopper
+
+ ✓ tests/unit/storage.test.ts > loadTrip > returns an empty trip when nothing is saved 2ms
+ ✓ tests/unit/storage.test.ts > loadTrip > returns the saved trip 1ms
+ ✓ tests/unit/storage.test.ts > loadTrip > returns an empty trip when the saved value is not valid JSON 0ms
+ ✓ tests/unit/storage.test.ts > loadTrip > removes unknown and duplicate IDs from saved data 0ms
+ ✓ tests/unit/storage.test.ts > loadTrip > returns an empty trip when storage throws 1ms
+ ✓ tests/unit/storage.test.ts > saveTrip > saves the trip so it can be loaded again 1ms
+ ✓ tests/unit/storage.test.ts > saveTrip > returns false when storage throws 0ms
+ ✓ tests/unit/trip.test.ts > addStop > appends a destination to the end of the trip 2ms
+ ✓ tests/unit/trip.test.ts > addStop > does not add a destination twice 0ms
+ ✓ tests/unit/trip.test.ts > addStop > does not mutate the original trip 0ms
+ ✓ tests/unit/trip.test.ts > removeStop > removes the destination and keeps the order of the rest 0ms
+ ✓ tests/unit/trip.test.ts > removeStop > ignores destinations that are not in the trip 0ms
+ ✓ tests/unit/trip.test.ts > moveStop > moves a stop up 0ms
+ ✓ tests/unit/trip.test.ts > moveStop > moves a stop down 0ms
+ ✓ tests/unit/trip.test.ts > moveStop > returns the same trip when the move is not possible 0ms
+ ✓ tests/unit/trip.test.ts > moveStop > does not mutate the original trip 0ms
+ ✓ tests/unit/trip.test.ts > sanitizeTrip > keeps valid IDs in order 0ms
+ ✓ tests/unit/trip.test.ts > sanitizeTrip > drops unknown IDs, non-strings and duplicates 0ms
+ ✓ tests/unit/trip.test.ts > sanitizeTrip > returns an empty trip for null 0ms
+ ✓ tests/unit/trip.test.ts > sanitizeTrip > returns an empty trip for undefined 0ms
+ ✓ tests/unit/trip.test.ts > sanitizeTrip > returns an empty trip for "paphos" 0ms
+ ✓ tests/unit/trip.test.ts > sanitizeTrip > returns an empty trip for 7 0ms
+ ✓ tests/unit/trip.test.ts > sanitizeTrip > returns an empty trip for {"0":"paphos"} 0ms
+ ✓ tests/unit/trip.test.ts > formatStopCount > formats 0 as "0 stops" 0ms
+ ✓ tests/unit/trip.test.ts > formatStopCount > formats 1 as "1 stop" 0ms
+ ✓ tests/unit/trip.test.ts > formatStopCount > formats 2 as "2 stops" 0ms
+ ✓ tests/unit/postcard.test.ts > writePostcard > writes the example postcard for Nicosia, Troodos and Paphos 2ms
+ ✓ tests/unit/postcard.test.ts > writePostcard > uses the singular sign-off for a one-stop trip 0ms
+ ✓ tests/unit/postcard.test.ts > writePostcard > follows the trip order 0ms
+ ✓ tests/unit/postcard.test.ts > writePostcard > lists all six destinations 0ms
+ ✓ tests/component/App.test.tsx > Island Hopper > shows the heading, subtitle and all six destinations 89ms
+ ✓ tests/component/App.test.tsx > Island Hopper > starts with an empty trip and zero stops 13ms
+ ✓ tests/component/App.test.tsx > Island Hopper > adds destinations, updates the stop count and announces the change 98ms
+ ✓ tests/component/Postcard.test.tsx > Trip postcard > offers Write my postcard only when the trip has a stop 120ms
+ ✓ tests/component/Postcard.test.tsx > Trip postcard > shows the example postcard for Nicosia, Troodos and Paphos 66ms
+ ✓ tests/component/Postcard.test.tsx > Trip postcard > uses the singular sign-off for one stop 36ms
+ ✓ tests/component/App.test.tsx > Island Hopper > does not add the same destination twice 84ms
+ ✓ tests/component/Postcard.test.tsx > Trip postcard > updates straight away when stops are added, removed or reordered 194ms
+ ✓ tests/component/App.test.tsx > Island Hopper > removes a destination from the trip 136ms
+ ✓ tests/component/Postcard.test.tsx > Trip postcard > closes when the trip becomes empty and stays closed when a stop is added again 151ms
+ ✓ tests/component/App.test.tsx > Island Hopper > reorders stops with Move up and Move down buttons 245ms
+ ✓ tests/component/Postcard.test.tsx > Trip postcard > closes after a trip reset 146ms
+ ✓ tests/component/App.test.tsx > Island Hopper > keeps focus on the moved stop so it can be moved again by keyboard 202ms
+ ✓ tests/component/Postcard.test.tsx > Trip postcard > copies the postcard to the clipboard and announces it, every time 332ms
+ ✓ tests/component/App.test.tsx > Island Hopper > asks for confirmation before resetting and restores focus when cancelled 216ms
+ ✓ tests/component/App.test.tsx > Island Hopper > cancels the reset confirmation with Escape 134ms
+ ✓ tests/component/Postcard.test.tsx > Trip postcard > explains what to do when copying fails 232ms
+ ✓ tests/component/Postcard.test.tsx > Trip postcard > closes with Close postcard and returns focus to Write my postcard 105ms
+ ✓ tests/component/Postcard.test.tsx > Trip postcard > is not saved between visits 31ms
+ ✓ tests/component/App.test.tsx > Island Hopper > resets the trip after confirmation 167ms
+ ✓ tests/component/App.test.tsx > Island Hopper > saves the trip and restores it on the next visit 114ms
+ ✓ tests/component/App.test.tsx > Island Hopper > loads a previously saved trip 7ms
+ ✓ tests/component/App.test.tsx > Island Hopper > shows the trip on a map of Cyprus, numbered in trip order 145ms
+
+ Test Files  5 passed (5)
+      Tests  53 passed (53)
+   Start at  13:45:57
+   Duration  3.58s (environment 55%, tests 27%, setup 15%, import 2%, transform 1%)
+
