@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { findDestination } from '../data/destinations';
+import type { PostcardStop } from '../lib/postcard';
 import { formatStopCount, type Direction, type Trip } from '../lib/trip';
+import Postcard from './Postcard';
 import ResetConfirmation from './ResetConfirmation';
 import TripMap from './TripMap';
 
@@ -10,6 +12,7 @@ interface TripPanelProps {
   onRemove: (id: string) => void;
   onMove: (id: string, direction: Direction) => void;
   onReset: () => void;
+  onAnnounce: (message: string) => void;
 }
 
 /** Which control should receive focus after the next render. */
@@ -19,8 +22,15 @@ type PendingFocus =
   | { kind: 'heading' }
   | { kind: 'reset' };
 
-export default function TripPanel({ trip, status, onRemove, onMove, onReset }: TripPanelProps) {
+export default function TripPanel({ trip, status, onRemove, onMove, onReset, onAnnounce }: TripPanelProps) {
   const [confirming, setConfirming] = useState(false);
+  // Not persisted: the postcard is always closed on a new visit.
+  const [postcardOpen, setPostcardOpen] = useState(false);
+  // An empty trip closes the postcard, so adding a stop later does not reopen it.
+  if (postcardOpen && trip.length === 0) {
+    setPostcardOpen(false);
+  }
+  const postcardStops: PostcardStop[] = trip.flatMap((id) => findDestination(id) ?? []);
   const pendingFocus = useRef<PendingFocus | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const resetRef = useRef<HTMLButtonElement>(null);
@@ -147,6 +157,20 @@ export default function TripPanel({ trip, status, onRemove, onMove, onReset }: T
           })}
         </ol>
       )}
+
+      {trip.length > 0 && (
+        <button
+          type="button"
+          className="button button--postcard"
+          aria-expanded={postcardOpen}
+          aria-controls={postcardOpen ? 'postcard' : undefined}
+          onClick={() => setPostcardOpen((open) => !open)}
+        >
+          Write my postcard
+        </button>
+      )}
+
+      {postcardOpen && trip.length > 0 && <Postcard id="postcard" stops={postcardStops} onAnnounce={onAnnounce} />}
 
       {trip.length > 0 &&
         (confirming ? (
