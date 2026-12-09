@@ -1,6 +1,6 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import App from '../../src/App';
 import { TRIP_STORAGE_KEY } from '../../src/lib/storage';
 
@@ -185,5 +185,161 @@ describe('Island Hopper', () => {
     expect(map.querySelector('[data-place="paphos"] .trip-map__number')).toHaveTextContent('2');
     expect(map.querySelector('[data-place="troodos"] .trip-map__number')).toBeNull();
     expect(map.querySelector('.trip-map__route')).toBeInTheDocument();
+  });
+});
+
+describe('Trip postcard', () => {
+  async function addStops(user: ReturnType<typeof userEvent.setup>, names: string[]) {
+    for (const name of names) {
+      await user.click(screen.getByRole('button', { name: `Add ${name} to My Trip` }));
+    }
+  }
+
+  function postcard() {
+    return screen.getByRole('region', { name: 'Greetings from Cyprus!' });
+  }
+
+  /** The postcard's visible lines, in order. */
+  function postcardLines() {
+    return Array.from(postcard().querySelectorAll('h3, p')).map((element) => element.textContent);
+  }
+
+  it('postcard: Write my postcard appears only when the trip has stops', async () => {
+    const { user } = setup();
+    expect(screen.queryByRole('button', { name: 'Write my postcard' })).not.toBeInTheDocument();
+
+    await addStops(user, ['Paphos']);
+    expect(within(tripRegion()).getByRole('button', { name: 'Write my postcard' })).toBeInTheDocument();
+  });
+
+  it('postcard: shows the example postcard line by line', async () => {
+    const { user } = setup();
+    await addStops(user, ['Nicosia', 'Troodos', 'Paphos']);
+
+    await user.click(screen.getByRole('button', { name: 'Write my postcard' }));
+
+    expect(postcardLines()).toEqual([
+      'Greetings from Cyprus!',
+      'Nicosia → Troodos → Paphos',
+      '🏙️⛰️🏛️',
+      '3 stops, 0 regrets.',
+    ]);
+  });
+
+  it('postcard: a one-stop trip signs off with 1 stop', async () => {
+    const { user } = setup();
+    await addStops(user, ['Limassol']);
+    await user.click(screen.getByRole('button', { name: 'Write my postcard' }));
+
+    expect(within(postcard()).getByText('1 stop, 0 regrets.')).toBeInTheDocument();
+  });
+
+  it('postcard: has a heading and named buttons, gets focus, and hides the emoji line from screen readers', async () => {
+    const { user } = setup();
+    await addStops(user, ['Nicosia', 'Paphos']);
+    await user.click(screen.getByRole('button', { name: 'Write my postcard' }));
+
+    const heading = within(postcard()).getByRole('heading', { level: 3, name: 'Greetings from Cyprus!' });
+    expect(heading).toHaveFocus();
+    expect(within(postcard()).getByRole('button', { name: 'Copy postcard' })).toBeInTheDocument();
+    expect(within(postcard()).getByText('🏙️🏛️')).toHaveAttribute('aria-hidden', 'true');
+    // The Write button is replaced by the open postcard.
+    expect(screen.queryByRole('button', { name: 'Write my postcard' })).not.toBeInTheDocument();
+
+    await user.click(within(postcard()).getByRole('button', { name: 'Close postcard' }));
+    expect(screen.queryByRole('region', { name: 'Greetings from Cyprus!' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Write my postcard' })).toHaveFocus();
+  });
+
+  it('postcard: updates straight away when stops are added, removed or reordered', async () => {
+    const { user } = setup();
+    await addStops(user, ['Nicosia', 'Troodos']);
+    await user.click(screen.getByRole('button', { name: 'Write my postcard' }));
+    expect(postcardLines()).toEqual(['Greetings from Cyprus!', 'Nicosia → Troodos', '🏙️⛰️', '2 stops, 0 regrets.']);
+
+    await addStops(user, ['Paphos']);
+    expect(postcardLines()).toEqual([
+      'Greetings from Cyprus!',
+      'Nicosia → Troodos → Paphos',
+      '🏙️⛰️🏛️',
+      '3 stops, 0 regrets.',
+    ]);
+
+    await user.click(screen.getByRole('button', { name: 'Move Paphos up' }));
+    expect(postcardLines()).toEqual([
+      'Greetings from Cyprus!',
+      'Nicosia → Paphos → Troodos',
+      '🏙️🏛️⛰️',
+      '3 stops, 0 regrets.',
+    ]);
+
+    await user.click(screen.getByRole('button', { name: 'Remove Nicosia from My Trip' }));
+    expect(postcardLines()).toEqual(['Greetings from Cyprus!', 'Paphos → Troodos', '🏛️⛰️', '2 stops, 0 regrets.']);
+  });
+
+  it('postcard: closes when the trip becomes empty and stays closed when stops are added again', async () => {
+    const { user } = setup();
+    await addStops(user, ['Larnaca']);
+    await user.click(screen.getByRole('button', { name: 'Write my postcard' }));
+    expect(postcard()).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Remove Larnaca from My Trip' }));
+    expect(screen.queryByRole('region', { name: 'Greetings from Cyprus!' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Write my postcard' })).not.toBeInTheDocument();
+
+    await addStops(user, ['Paphos']);
+    expect(screen.queryByRole('region', { name: 'Greetings from Cyprus!' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Write my postcard' })).toBeInTheDocument();
+  });
+
+  it('postcard: closes when the trip is reset', async () => {
+    const { user } = setup();
+    await addStops(user, ['Larnaca', 'Paphos']);
+    await user.click(screen.getByRole('button', { name: 'Write my postcard' }));
+
+    await user.click(screen.getByRole('button', { name: 'Reset trip' }));
+    await user.click(screen.getByRole('button', { name: 'Yes, reset trip' }));
+
+    expect(screen.queryByRole('region', { name: 'Greetings from Cyprus!' })).not.toBeInTheDocument();
+  });
+
+  it('postcard: Copy postcard puts the text on the clipboard and announces it, again on a second press', async () => {
+    const { user } = setup();
+    await addStops(user, ['Nicosia', 'Troodos', 'Paphos']);
+    await user.click(screen.getByRole('button', { name: 'Write my postcard' }));
+
+    await user.click(screen.getByRole('button', { name: 'Copy postcard' }));
+    const status = screen.getByRole('status');
+    await waitFor(() => expect(status).toHaveTextContent('Postcard copied.'));
+    expect(await navigator.clipboard.readText()).toBe(
+      'Greetings from Cyprus!\nNicosia → Troodos → Paphos\n🏙️⛰️🏛️\n3 stops, 0 regrets.',
+    );
+
+    const first = status.textContent;
+    await user.click(screen.getByRole('button', { name: 'Copy postcard' }));
+    await waitFor(() => expect(status.textContent).not.toBe(first));
+    expect(status).toHaveTextContent('Postcard copied.');
+  });
+
+  it('postcard: tells the user to copy it themselves when copying fails', async () => {
+    const { user } = setup();
+    await addStops(user, ['Nicosia']);
+    await user.click(screen.getByRole('button', { name: 'Write my postcard' }));
+    vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValueOnce(new Error('denied'));
+
+    await user.click(screen.getByRole('button', { name: 'Copy postcard' }));
+
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent("Couldn't copy. Select the text and copy it yourself."),
+    );
+  });
+
+  it('postcard: is not saved to localStorage', async () => {
+    const { user } = setup();
+    await addStops(user, ['Nicosia']);
+    await user.click(screen.getByRole('button', { name: 'Write my postcard' }));
+
+    expect(Object.keys(localStorage)).toEqual([TRIP_STORAGE_KEY]);
+    expect(JSON.parse(localStorage.getItem(TRIP_STORAGE_KEY) ?? 'null')).toEqual(['nicosia']);
   });
 });
