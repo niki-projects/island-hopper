@@ -1,0 +1,57 @@
+
+> island-hopper@1.0.0 verify
+> npm run lint && npm run typecheck && npm run test && npm run build && npm run test:e2e
+
+
+> island-hopper@1.0.0 lint
+> eslint . --max-warnings 0
+
+
+> island-hopper@1.0.0 typecheck
+> tsc -b
+
+
+> island-hopper@1.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/course/island-hopper
+
+
+ Test Files  5 passed (5)
+      Tests  55 passed (55)
+   Start at  14:18:57
+   Duration  3.59s (environment 55%, tests 27%, setup 15%, import 3%, transform 1%)
+
+
+> island-hopper@1.0.0 build
+> vite build
+
+[36mvite v8.4.0 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 27 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.67 kB │ gzip:  0.42 kB
+dist/assets/index-Tb6qQvlk.css    5.81 kB │ gzip:  1.84 kB
+dist/assets/index-Bt7fLuoJ.js   230.77 kB │ gzip: 72.38 kB
+
+[32m✓ built in 123ms[39m
+
+> island-hopper@1.0.0 test:e2e
+> playwright test
+
+
+Running 9 tests using 6 workers
+
+  ok 1 [chromium] › tests\e2e\journey.spec.ts:47:1 › the trip survives a page reload (1.6s)
+  ok 3 [chromium] › tests\e2e\journey.spec.ts:61:1 › the trip can be built and reordered with the keyboard only (1.8s)
+  ok 4 [chromium] › tests\e2e\postcard.spec.ts:40:1 › says how to copy by hand when the clipboard refuses (1.9s)
+  ok 5 [chromium] › tests\e2e\postcard.spec.ts:19:1 › write and copy a postcard of the trip (2.0s)
+  ok 6 [chromium] › tests\e2e\journey.spec.ts:86:3 › at 320 CSS pixels wide › has no horizontal scrolling and all controls remain usable (2.0s)
+  ok 2 [chromium] › tests\e2e\journey.spec.ts:17:1 › plan, reorder, remove and reset a trip (2.5s)
+  ok 8 [chromium] › tests\e2e\postcard.spec.ts:67:1 › the postcard can be opened, copied and closed with the keyboard only (995ms)
+  ok 7 [chromium] › tests\e2e\postcard.spec.ts:54:1 › the postcard closes on reload but the trip stays (1.5s)
+  ok 9 [chromium] › tests\e2e\postcard.spec.ts:92:3 › at 320 CSS pixels wide › a six-stop postcard wraps without horizontal scrolling and can be copied (1.5s)
+
+  9 passed (6.4s)

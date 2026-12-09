@@ -424,3 +424,47 @@ h2 {
     transition: background-color 120ms ease-in-out;
   }
 }
+
+/* Trip postcard */
+
+.button--postcard {
+  margin-top: var(--space);
+  width: 100%;
+}
+
+.postcard {
+  margin-top: var(--space);
+  padding: var(--space);
+  border: 2px dashed var(--sea);
+  border-radius: 10px;
+  background: var(--sand);
+  overflow-wrap: anywhere;
+}
+
+.postcard__heading {
+  font-size: 1.25rem;
+  color: var(--sea-dark);
+}
+
+.postcard__route {
+  margin-top: 0.5rem;
+  font-weight: 600;
+}
+
+.postcard__emojis {
+  margin-top: 0.25rem;
+  font-size: 1.5rem;
+  letter-spacing: 0.1em;
+}
+
+.postcard__sign-off {
+  margin-top: 0.25rem;
+  font-style: italic;
+}
+
+.postcard__actions {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
